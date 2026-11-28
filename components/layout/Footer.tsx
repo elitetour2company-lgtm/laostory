@@ -44,6 +44,7 @@ const SOCIAL = [
   { label: "블로그", mark: "B", href: CONTACT.blogUrl },
   { label: "텔레그램", mark: "T", href: CONTACT.telegramUrl },
   { label: "인스타그램", mark: "IG", href: CONTACT.instagramUrl },
+  { label: "스레드", mark: "TH", href: CONTACT.threadsUrl },
   { label: "페이스북", mark: "FB", href: CONTACT.facebookUrl },
 ];
 
