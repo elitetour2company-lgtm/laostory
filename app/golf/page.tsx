@@ -12,7 +12,7 @@ import { COURSE_GUIDE_LINKS, GOLF_GUIDE_LINKS } from "@/lib/golf-guide-links";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "라오스 골프 | 골프여행·골프투어·황제골프 패키지, 골프장 7곳 요금·예약",
+  title: "라오스 골프·황제골프 패키지 | 풀빌라·전용차량 골프여행, 골프장 7곳 요금",
   description:
     "라오스 골프여행·골프투어 전문 라오스토리. 풀빌라·전용차량·캐디가 포함된 황제골프 패키지와 비엔티안·방비엥·루앙프라방 골프장 7곳의 그린피·카트·캐디 요금을 한 곳에서 확인하고 예약 상담을 신청하세요.",
 };
