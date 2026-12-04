@@ -64,6 +64,10 @@ function formatDateKorean(iso: string): string {
   return `${y}년 ${m}월 ${d}일 (${weekday})`;
 }
 
+function both(krw: number, usd?: number) {
+  return `${formatPrice(krw)}${usd ? ` (${formatPriceUsd(usd)})` : ""}`;
+}
+
 export default function GolfPriceCalculator({
   itemName,
   price,
@@ -337,7 +341,7 @@ export default function GolfPriceCalculator({
         ) : null}
         {weekendPrice && weekendPrice !== price ? (
           <p className="mt-2 text-[11.5px] text-text-soft">
-            평일 {formatPrice(price)} · 주말 {formatPrice(weekendPrice)}
+            평일 {both(price, priceUsd)} · 주말 {both(weekendPrice, weekendPriceUsd)}
           </p>
         ) : null}
         {(specialRates ?? []).map((r) => (
@@ -351,16 +355,16 @@ export default function GolfPriceCalculator({
           <p className="mt-0.5 text-[11.5px] text-text-soft">
             {midSeasonLabel}{" "}
             {midSeasonWeekendPrice && midSeasonWeekendPrice !== midSeasonPrice
-              ? `평일 ${formatPrice(midSeasonPrice!)} · 주말 ${formatPrice(midSeasonWeekendPrice)}`
-              : formatPrice(midSeasonPrice!)}
+              ? `평일 ${both(midSeasonPrice!, midSeasonPriceUsd)} · 주말 ${both(midSeasonWeekendPrice, midSeasonWeekendPriceUsd)}`
+              : both(midSeasonPrice!, midSeasonPriceUsd)}
           </p>
         ) : null}
         {hasPeakSeason ? (
           <p className="mt-0.5 text-[11.5px] text-text-soft">
             {peakSeasonLabel} 성수기{" "}
             {peakSeasonWeekendPrice && peakSeasonWeekendPrice !== peakSeasonPrice
-              ? `평일 ${formatPrice(peakSeasonPrice!)} · 주말 ${formatPrice(peakSeasonWeekendPrice)}`
-              : formatPrice(peakSeasonPrice!)}
+              ? `평일 ${both(peakSeasonPrice!, peakSeasonPriceUsd)} · 주말 ${both(peakSeasonWeekendPrice, peakSeasonWeekendPriceUsd)}`
+              : both(peakSeasonPrice!, peakSeasonPriceUsd)}
           </p>
         ) : null}
       </div>

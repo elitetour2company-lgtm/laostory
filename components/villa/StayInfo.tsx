@@ -1,5 +1,8 @@
 import type { StayDetail } from "@/data/stays";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, formatPriceUsd } from "@/lib/format";
+
+// Blue Tour lists the same stays at 1,400 won to the dollar (252,000원 = $180).
+const KRW_PER_USD = 1400;
 
 const heading = "text-[18px] font-semibold text-forest md:text-[20px]";
 const list = "mt-4 space-y-2 text-[13.5px] leading-relaxed text-text";
@@ -20,7 +23,10 @@ export default function StayInfo({ detail }: { detail: StayDetail }) {
               <span className="text-[13.5px] text-text">
                 {room.name} <span className="text-text-soft">· {room.guests}</span>
               </span>
-              <span className="flex-shrink-0 text-[14.5px] font-semibold text-forest">{formatPrice(room.price)}</span>
+              <span className="flex flex-shrink-0 flex-col items-end">
+                <span className="text-[14.5px] font-semibold text-forest">{formatPrice(room.price)}</span>
+                <span className="text-[11.5px] text-text-soft">{formatPriceUsd(Math.round(room.price / KRW_PER_USD))}</span>
+              </span>
             </li>
           ))}
         </ul>

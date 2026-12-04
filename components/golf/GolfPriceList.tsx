@@ -39,6 +39,15 @@ function lowestUsd(tiers: Tier[]): number | undefined {
   return usds.length ? Math.min(...usds) : undefined;
 }
 
+function Price({ krw, usd }: { krw: number; usd?: number }) {
+  return (
+    <span className="flex flex-col items-end">
+      <span className="text-[13.5px] font-semibold text-forest">₩{krw.toLocaleString("ko-KR")}</span>
+      {usd ? <span className="text-[11px] text-text-soft">${usd}</span> : null}
+    </span>
+  );
+}
+
 export default function GolfPriceList({ courses }: { courses: GolfCourse[] }) {
   return (
     <div className="rounded-xl border border-border bg-white">
@@ -66,8 +75,9 @@ export default function GolfPriceList({ courses }: { courses: GolfCourse[] }) {
                   </p>
                 </div>
                 <div className="flex flex-shrink-0 items-center gap-2">
-                  <span className="text-right text-[15px] font-semibold text-gold">
-                    {from !== undefined ? `$${from}~` : ""}
+                  <span className="flex flex-col items-end">
+                    <span className="text-[15px] font-semibold text-gold">₩{now.price.toLocaleString("ko-KR")}~</span>
+                    {from !== undefined ? <span className="text-[11px] text-text-soft">${from}~</span> : null}
                   </span>
                   <svg
                     viewBox="0 0 20 20"
@@ -83,7 +93,7 @@ export default function GolfPriceList({ courses }: { courses: GolfCourse[] }) {
               <div className="px-4 pb-4">
                 <div className="rounded-lg bg-ivory p-3">
                   {splitWeekend ? (
-                    <div className="grid grid-cols-[1fr_4rem_4rem] gap-x-2 pb-1.5 text-[11px] font-medium text-text-soft">
+                    <div className="grid grid-cols-[1fr_4.5rem_4.5rem] gap-x-2 pb-1.5 text-[11px] font-medium text-text-soft">
                       <span>기간</span>
                       <span className="text-right">주중</span>
                       <span className="text-right">주말</span>
@@ -93,18 +103,12 @@ export default function GolfPriceList({ courses }: { courses: GolfCourse[] }) {
                     <div
                       key={t.label}
                       className={`grid items-center gap-x-2 py-1.5 ${
-                        splitWeekend ? "grid-cols-[1fr_4rem_4rem]" : "grid-cols-[1fr_4rem]"
+                        splitWeekend ? "grid-cols-[1fr_4.5rem_4.5rem]" : "grid-cols-[1fr_4.5rem]"
                       } ${i > 0 ? "border-t border-dashed border-border" : ""}`}
                     >
                       <span className="text-[13px] text-text-soft">{t.label}</span>
-                      <span className="text-right text-[13.5px] font-semibold text-forest">
-                        {t.weekdayUsd ? `$${t.weekdayUsd}` : `₩${t.weekday.toLocaleString("ko-KR")}`}
-                      </span>
-                      {splitWeekend ? (
-                        <span className="text-right text-[13.5px] font-semibold text-forest">
-                          {t.weekendUsd ? `$${t.weekendUsd}` : `₩${t.weekend.toLocaleString("ko-KR")}`}
-                        </span>
-                      ) : null}
+                      <Price krw={t.weekday} usd={t.weekdayUsd} />
+                      {splitWeekend ? <Price krw={t.weekend} usd={t.weekendUsd} /> : null}
                     </div>
                   ))}
                 </div>
@@ -120,7 +124,7 @@ export default function GolfPriceList({ courses }: { courses: GolfCourse[] }) {
         })}
       </div>
       <p className="border-t border-border px-4 py-3 text-[11.5px] leading-relaxed text-text-soft">
-        요금은 달러(USD) 기준이며 원화는 환산 참고가입니다. 홀수 인원 카트비·캐디팁·클럽 렌탈은 골프장별로 별도예요.
+        요금은 달러(USD) 기준이며 원화는 환산 참고가입니다. 목록의 금액은 이번 달 기준입니다. 홀수 인원 카트비·캐디팁·클럽 렌탈은 골프장별로 별도예요.
       </p>
     </div>
   );
