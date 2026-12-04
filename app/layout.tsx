@@ -5,6 +5,7 @@ import { SITE_NAME, SITE_DESCRIPTION, SITE_URL } from "@/lib/config";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import MobileNav from "@/components/layout/MobileNav";
+import ImageGuard from "@/components/layout/ImageGuard";
 import KakaoWidget from "@/components/layout/KakaoWidget";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import JsonLd from "@/components/seo/JsonLd";
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <MobileNav />
         <KakaoWidget />
         <GoogleAnalytics />
+        <ImageGuard />
       </body>
     </html>
   );

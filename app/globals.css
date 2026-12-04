@@ -79,3 +79,9 @@ body {
   outline: 2px solid var(--color-gold);
   outline-offset: 2px;
 }
+
+/* Discourage saving photos: no drag, no long-press save menu on phones. */
+img {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
