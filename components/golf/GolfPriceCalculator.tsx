@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { formatPrice, formatPriceUsd } from "@/lib/format";
+import { currentMonthKst } from "@/lib/golf-season";
 import { LAST_MINUTE_DAYS, LAST_MINUTE_RATES } from "@/lib/golf-last-minute";
 import type { GolfSpecialRate } from "@/types";
 
@@ -104,18 +105,19 @@ export default function GolfPriceCalculator({
   const [afternoon, setAfternoon] = useState(false);
 
   const weekend = date ? isWeekend(date) : false;
+  // Until a date is picked, show this month's rate.
+  const seasonMonth = date ? Number(date.split("-")[1]) : currentMonthKst();
   const seasonMonths = parseSeasonMonths(peakSeasonLabel);
   const isPeakSeason = Boolean(
-    date && seasonMonths && peakSeasonPrice && isMonthInSeason(Number(date.split("-")[1]), seasonMonths)
+    seasonMonths && peakSeasonPrice && isMonthInSeason(seasonMonth, seasonMonths)
   );
 
   const midMonths = parseSeasonMonths(midSeasonLabel);
   const isMidSeason = Boolean(
     !isPeakSeason &&
-      date &&
       midMonths &&
       midSeasonPrice &&
-      isMonthInSeason(Number(date.split("-")[1]), midMonths)
+      isMonthInSeason(seasonMonth, midMonths)
   );
 
   const seasonRegularPrice = isPeakSeason
@@ -197,7 +199,7 @@ export default function GolfPriceCalculator({
     ? `${specialRate!.label} 요금이 적용돼요`
     : !date
     ? hasPeakSeason || hasMidSeason
-      ? `${otherSeasonLabels.join(", ")}에는 시즌 요금이 적용돼요`
+      ? `이번 달${hasWeekendRate ? " 평일" : ""} 요금이에요. 날짜를 고르면 그날 요금으로 바뀌어요`
       : null
     : lastMinute
       ? `${LAST_MINUTE_DAYS}일 이내 예약(${lastMinute.season} ${weekend ? "주말" : "평일"}) 요금이 적용돼요`

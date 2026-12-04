@@ -22,7 +22,7 @@ function isMonthInSeason(month: number, [start, end]: [number, number]): boolean
 }
 
 // The server runs in UTC, so read the month in Korea time.
-function currentMonthKst(now: Date): number {
+export function currentMonthKst(now: Date = new Date()): number {
   return Number(
     new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", month: "numeric" }).format(now)
   );
