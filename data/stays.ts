@@ -78,7 +78,7 @@ export const STAY_DETAILS: Record<string, StayDetail> = {
     mapQuery: "Long Vien Golf Club Vientiane",
     checkIn: "14:00",
     checkOut: "12:00",
-    rooms: [{ name: "객실 (더블 침대, 총 9실)", guests: "1~2인", price: 126000 }],
+    rooms: [{ name: "객실 (더블 침대, 총 9실)", guests: "1~2인 · 2인 추가 요금 없음", price: 126000 }],
     included: ["세탁 서비스", "생수", "매일 청소"],
     excluded: ["조식", "개인 팁", "미니바 (현장 정산)"],
     notes: [
