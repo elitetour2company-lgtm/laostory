@@ -4,10 +4,12 @@ import { useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { formatPrice, formatPriceUsd } from "@/lib/format";
+import { LAST_MINUTE_DAYS, LAST_MINUTE_RATES } from "@/lib/golf-last-minute";
 import type { GolfSpecialRate } from "@/types";
 
 type Props = {
   itemName: string;
+  slug?: string;
   price: number;
   priceUsd?: number;
   weekendPrice?: number;
@@ -57,6 +59,10 @@ function isMonthInSeason(month: number, [start, end]: [number, number]): boolean
   return start <= end ? month >= start && month <= end : month >= start || month <= end;
 }
 
+function daysUntil(iso: string): number {
+  return Math.round((Date.parse(iso) - Date.parse(todayISO())) / 86_400_000);
+}
+
 function formatDateKorean(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
   const date = new Date(y, m - 1, d);
@@ -70,6 +76,7 @@ function both(krw: number, usd?: number) {
 
 export default function GolfPriceCalculator({
   itemName,
+  slug,
   price,
   priceUsd,
   weekendPrice,
@@ -111,7 +118,7 @@ export default function GolfPriceCalculator({
       isMonthInSeason(Number(date.split("-")[1]), midMonths)
   );
 
-  const regularUnitPrice = isPeakSeason
+  const seasonRegularPrice = isPeakSeason
     ? weekend && peakSeasonWeekendPrice
       ? peakSeasonWeekendPrice
       : peakSeasonPrice!
@@ -122,7 +129,7 @@ export default function GolfPriceCalculator({
       : weekend && weekendPrice
         ? weekendPrice
         : price;
-  const regularUnitPriceUsd = isPeakSeason
+  const seasonRegularPriceUsd = isPeakSeason
     ? weekend && peakSeasonWeekendPriceUsd
       ? peakSeasonWeekendPriceUsd
       : peakSeasonPriceUsd
@@ -133,6 +140,22 @@ export default function GolfPriceCalculator({
       : weekend && weekendPriceUsd
         ? weekendPriceUsd
         : priceUsd;
+  const lastMinuteRates = (slug && LAST_MINUTE_RATES[slug]) || [];
+  const season = isPeakSeason ? peakSeasonLabel : isMidSeason ? midSeasonLabel : undefined;
+  const lastMinute =
+    date && daysUntil(date) <= LAST_MINUTE_DAYS
+      ? lastMinuteRates.find((r) => r.season === season)
+      : undefined;
+  const regularUnitPrice = lastMinute
+    ? weekend
+      ? lastMinute.weekend
+      : lastMinute.weekday
+    : seasonRegularPrice;
+  const regularUnitPriceUsd = lastMinute
+    ? weekend
+      ? lastMinute.weekendUsd
+      : lastMinute.weekdayUsd
+    : seasonRegularPriceUsd;
   const dayIndex = date
     ? (() => {
         const [y, m, d] = date.split("-").map(Number);
@@ -176,6 +199,8 @@ export default function GolfPriceCalculator({
     ? hasPeakSeason || hasMidSeason
       ? `${otherSeasonLabels.join(", ")}에는 시즌 요금이 적용돼요`
       : null
+    : lastMinute
+      ? `${LAST_MINUTE_DAYS}일 이내 예약(${lastMinute.season} ${weekend ? "주말" : "평일"}) 요금이 적용돼요`
     : isPeakSeason
       ? `성수기(${peakSeasonLabel})${hasWeekendRate ? ` ${weekend ? "주말" : "평일"}` : ""} 요금이 적용돼요`
       : isMidSeason
@@ -290,7 +315,7 @@ export default function GolfPriceCalculator({
           </p>
           {date && (hasWeekendRate || isPeakSeason || isMidSeason || useSpecial) ? (
             <p className="text-[10px] text-text-soft">
-              {useSpecial ? "특별가" : isPeakSeason ? "성수기가" : isMidSeason ? "시즌가" : weekend ? "주말가" : "평일가"} {formatPrice(unitPrice)} × {guests}인
+              {useSpecial ? "특별가" : lastMinute ? "3일 이내 예약가" : isPeakSeason ? "성수기가" : isMidSeason ? "시즌가" : weekend ? "주말가" : "평일가"} {formatPrice(unitPrice)} × {guests}인
             </p>
           ) : null}
           {cartSurcharge > 0 ? (
@@ -367,6 +392,12 @@ export default function GolfPriceCalculator({
               : both(peakSeasonPrice!, peakSeasonPriceUsd)}
           </p>
         ) : null}
+        {lastMinuteRates.map((r) => (
+          <p key={r.season} className="mt-0.5 text-[11.5px] text-text-soft">
+            {LAST_MINUTE_DAYS}일 이내 예약 {r.season} 평일 {both(r.weekday, r.weekdayUsd)} · 주말{" "}
+            {both(r.weekend, r.weekendUsd)}
+          </p>
+        ))}
       </div>
       <Button href={bookingHref} variant="primary" className="mt-5 w-full">
         예약하기

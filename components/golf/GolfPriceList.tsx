@@ -1,4 +1,5 @@
 import type { GolfCourse } from "@/types";
+import { LAST_MINUTE_DAYS, LAST_MINUTE_RATES } from "@/lib/golf-last-minute";
 import { currentGolfPrice } from "@/lib/golf-season";
 
 type Tier = { label: string; weekday: number; weekend: number; weekdayUsd?: number; weekendUsd?: number };
@@ -112,6 +113,12 @@ export default function GolfPriceList({ courses }: { courses: GolfCourse[] }) {
                     </div>
                   ))}
                 </div>
+                {LAST_MINUTE_RATES[course.slug]?.map((r) => (
+                  <p key={r.season} className="mt-2 text-[11.5px] text-text-soft">
+                    {LAST_MINUTE_DAYS}일 이내 예약 {r.season}: 주중 ₩{r.weekday.toLocaleString("ko-KR")}(${r.weekdayUsd}) ·
+                    주말 ₩{r.weekend.toLocaleString("ko-KR")}(${r.weekendUsd})
+                  </p>
+                ))}
                 <a
                   href={`/golf/courses/${course.slug}`}
                   className="mt-3 inline-block text-[13px] font-medium text-forest hover:underline"

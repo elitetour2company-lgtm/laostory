@@ -313,6 +313,7 @@ export default async function GolfCourseDetailPage({
           />
           <GolfPriceCalculator
             itemName={course.name}
+            slug={course.slug}
             price={course.price}
             priceUsd={course.priceUsd}
             weekendPrice={course.weekendPrice}
@@ -341,6 +342,7 @@ export default async function GolfCourseDetailPage({
           <GolfPriceCalculator
             compact
             itemName={course.name}
+            slug={course.slug}
             price={course.price}
             priceUsd={course.priceUsd}
             weekendPrice={course.weekendPrice}
