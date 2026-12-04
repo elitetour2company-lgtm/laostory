@@ -121,7 +121,7 @@ export const STAYS: Villa[] = [
   }),
   stay("villa4", {
     slug: "vientiane-poolvilla-4room", name: "비엔티안 풀빌라 4룸 (2층 독채)", maxGuests: 8, bedrooms: 4, bathrooms: 4, hasPrivatePool: true, price: 476000, priceUsd: 340,
-    description: "2026년에 문을 연 2층 독채 풀빌라입니다. 객실 4개마다 화장실이 있고 마당의 수영장까지 우리 일행만 씁니다. 롱비엔 골프장까지 차로 약 10분입니다.",
+    description: "2026년에 문을 연 2층 독채 풀빌라입니다. 객실 4개 모두 화장실이 딸려 있고 마당의 수영장까지 우리 일행만 씁니다. 롱비엔 골프장까지 차로 약 10분입니다.",
     facilities: ["프라이빗 수영장", "객실 4개·화장실 4개", "주방·식탁", "노래방 기계", "세탁 서비스", "생수 무료"], nearby: ["롱비엔 골프장 차로 약 10분"],
   }),
   stay("villa9", {
