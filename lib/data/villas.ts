@@ -1,5 +1,6 @@
 import { supabaseServer } from "@/lib/supabase/server";
 import { Villa } from "@/types";
+import { STAYS } from "@/data/stays";
 import { getRatingSummaries } from "@/lib/data/reviews";
 
 type VillaRow = {
@@ -41,19 +42,23 @@ function mapRow(row: VillaRow): Villa {
 // `is_published` gates rows in the `villas` table so early-development
 // placeholder rows never reach real visitors — only rows the owner has
 // confirmed as real inventory (name/price/photos verified) are published.
+const staySlugs = new Set(STAYS.map((v) => v.slug));
+
 export async function getAllVillas(): Promise<Villa[]> {
-  const [{ data, error }, ratings] = await Promise.all([
+  const [{ data }, ratings] = await Promise.all([
     supabaseServer.from("villas").select("*").eq("is_published", true).order("created_at", { ascending: true }),
     getRatingSummaries("villa"),
   ]);
-  if (error || !data) return [];
-  return data.map((row) => {
-    const summary = ratings[row.slug];
-    return { ...mapRow(row), rating: summary?.rating, reviewCount: summary?.count };
+  const rows = (data ?? []).map(mapRow).filter((v) => !staySlugs.has(v.slug));
+  return [...STAYS, ...rows].map((villa) => {
+    const summary = ratings[villa.slug];
+    return { ...villa, rating: summary?.rating, reviewCount: summary?.count };
   });
 }
 
 export async function getVillaBySlug(slug: string): Promise<Villa | null> {
+  const stay = STAYS.find((v) => v.slug === slug);
+  if (stay) return stay;
   const { data, error } = await supabaseServer
     .from("villas")
     .select("*")
@@ -65,7 +70,7 @@ export async function getVillaBySlug(slug: string): Promise<Villa | null> {
 }
 
 export async function getVillaSlugs(): Promise<string[]> {
-  const { data, error } = await supabaseServer.from("villas").select("slug").eq("is_published", true);
-  if (error || !data) return [];
-  return data.map((r) => r.slug);
+  const { data } = await supabaseServer.from("villas").select("slug").eq("is_published", true);
+  const rows = (data ?? []).map((r) => r.slug as string).filter((slug) => !staySlugs.has(slug));
+  return [...staySlugs, ...rows];
 }

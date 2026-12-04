@@ -12,6 +12,8 @@ import ShareButton from "@/components/ui/ShareButton";
 import { getVillaBySlug, getVillaSlugs } from "@/lib/data/villas";
 import { getReviewsForProduct } from "@/lib/data/reviews";
 import { getImage } from "@/data/images";
+import { STAY_DETAILS } from "@/data/stays";
+import StayInfo from "@/components/villa/StayInfo";
 import { formatPrice, formatPriceUsd } from "@/lib/format";
 import JsonLd from "@/components/seo/JsonLd";
 import { breadcrumbSchema, productSchema } from "@/lib/seo/schema";
@@ -55,6 +57,9 @@ export default async function VillaDetailPage({
   const villa = await getVillaBySlug(slug);
   if (!villa) notFound();
 
+  const detail = STAY_DETAILS[villa.slug];
+  const priceNote = detail?.priceNote ?? "1박기준";
+
   const reviews = await getReviewsForProduct("villa", villa.slug);
 
   const priceLabel =
@@ -66,7 +71,7 @@ export default async function VillaDetailPage({
   const keyInfo = [
     { icon: Users, label: `최대 ${villa.maxGuests}명` },
     { icon: BedDouble, label: `침실 ${villa.bedrooms}개` },
-    { icon: Bath, label: `욕실 ${villa.bathrooms}개` },
+    ...(villa.bathrooms > 0 ? [{ icon: Bath, label: `욕실 ${villa.bathrooms}개` }] : []),
     ...(villa.hasPrivatePool ? [{ icon: Waves, label: "Private Pool" }] : []),
   ];
 
@@ -123,11 +128,13 @@ export default async function VillaDetailPage({
             ))}
           </div>
 
-          <LocationMap query={`${villa.name}, ${villa.location}, 라오스`} />
+          <LocationMap query={detail?.mapQuery ?? `${villa.name}, ${villa.location}, 라오스`} />
 
           <p className="mt-6 text-[15px] leading-relaxed text-text md:text-base">
             {villa.description}
           </p>
+
+          {detail ? <StayInfo detail={detail} /> : null}
 
           <div className="mt-10">
             <h2 className="text-[18px] font-semibold text-forest md:text-[20px]">
@@ -195,7 +202,7 @@ export default async function VillaDetailPage({
             <p className="text-[22px] font-semibold text-forest">가격 문의</p>
           ) : (
             <>
-              <p className="text-[13px] text-text-soft">1박기준</p>
+              <p className="text-[13px] text-text-soft">{priceNote}</p>
               <p className="mt-1 text-[22px] font-semibold text-forest">
                 {formatPrice(villa.price)}
               </p>
@@ -220,7 +227,7 @@ export default async function VillaDetailPage({
               <p className="text-[16px] font-semibold text-forest">가격 문의</p>
             ) : (
               <>
-                <p className="text-[11px] text-text-soft">1박기준</p>
+                <p className="text-[11px] text-text-soft">{priceNote}</p>
                 <p className="flex items-baseline gap-1.5 text-[16px] font-semibold text-forest">
                   {formatPrice(villa.price)}
                   {villa.priceUsd ? (

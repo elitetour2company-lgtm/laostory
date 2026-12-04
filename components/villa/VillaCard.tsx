@@ -5,6 +5,7 @@ import { formatPrice, formatPriceUsd } from "@/lib/format";
 import CoverImage from "@/components/ui/CoverImage";
 import WishlistButton from "@/components/ui/WishlistButton";
 import { getImage } from "@/data/images";
+import { STAY_DETAILS } from "@/data/stays";
 
 export default function VillaCard({ villa }: { villa: Villa }) {
   return (
@@ -57,7 +58,7 @@ export default function VillaCard({ villa }: { villa: Villa }) {
             <span className="text-[15px] font-semibold text-forest">가격 문의</span>
           ) : (
             <span className="flex flex-col items-end">
-              <span className="text-[10px] text-text-soft/80">1박기준</span>
+              <span className="text-[10px] text-text-soft/80">{STAY_DETAILS[villa.slug]?.priceNote ?? "1박기준"}</span>
               <span className="text-[15px] font-semibold text-forest">
                 {formatPrice(villa.price)}
               </span>

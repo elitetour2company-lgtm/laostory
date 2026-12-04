@@ -1,0 +1,42 @@
+import type { StayDetail } from "@/data/stays";
+import { formatPrice } from "@/lib/format";
+
+const heading = "text-[18px] font-semibold text-forest md:text-[20px]";
+const list = "mt-4 space-y-2 text-[13.5px] leading-relaxed text-text";
+
+export default function StayInfo({ detail }: { detail: StayDetail }) {
+  const sections = [
+    { title: "이용 안내", items: [`체크인 ${detail.checkIn} / 체크아웃 ${detail.checkOut}`, ...detail.notes] },
+    { title: "취소·환불 규정", items: detail.refund },
+  ];
+
+  return (
+    <>
+      <div className="mt-10">
+        <h2 className={heading}>객실·요금 (1박)</h2>
+        <ul className="mt-4 divide-y divide-border rounded-xl border border-border bg-white">
+          {detail.rooms.map((room) => (
+            <li key={`${room.name}-${room.guests}`} className="flex items-center justify-between gap-4 px-4 py-3">
+              <span className="text-[13.5px] text-text">
+                {room.name} <span className="text-text-soft">· {room.guests}</span>
+              </span>
+              <span className="flex-shrink-0 text-[14.5px] font-semibold text-forest">{formatPrice(room.price)}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-[13.5px] text-text">포함: {detail.included.join(", ")}</p>
+        <p className="mt-1 text-[13.5px] text-text-soft">불포함: {detail.excluded.join(", ")}</p>
+      </div>
+      {sections.map((section) => (
+        <div key={section.title} className="mt-10">
+          <h2 className={heading}>{section.title}</h2>
+          <ul className={list}>
+            {section.items.map((item) => (
+              <li key={item}>· {item}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </>
+  );
+}
