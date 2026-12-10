@@ -1,8 +1,8 @@
 import type { StayDetail } from "@/data/stays";
 import { formatPrice, formatPriceUsd } from "@/lib/format";
 
-// Blue Tour lists the same stays at 1,400 won to the dollar (252,000원 = $180).
-const KRW_PER_USD = 1400;
+// Blue Tour prices stays at 1,350 won to the dollar (81,000원 = $60).
+const KRW_PER_USD = 1350;
 
 const heading = "text-[18px] font-semibold text-forest md:text-[20px]";
 const list = "mt-4 space-y-2 text-[13.5px] leading-relaxed text-text";

@@ -1,5 +1,6 @@
 import type { GolfCourse } from "@/types";
 import { LAST_MINUTE_DAYS, LAST_MINUTE_RATES } from "@/lib/golf-last-minute";
+import { MONTH_RATES } from "@/lib/golf-month-rates";
 import { currentGolfPrice } from "@/lib/golf-season";
 
 type Tier = { label: string; weekday: number; weekend: number; weekdayUsd?: number; weekendUsd?: number };
@@ -16,7 +17,7 @@ function buildTiers(c: GolfCourse): Tier[] {
   ];
   if (c.midSeasonPrice && c.midSeasonLabel) {
     tiers.push({
-      label: c.midSeasonLabel,
+      label: c.midSeasonLabel.replace(/^(\d+월)~\1$/, "$1"),
       weekday: c.midSeasonPrice,
       weekend: c.midSeasonWeekendPrice ?? c.midSeasonPrice,
       weekdayUsd: c.midSeasonPriceUsd,
@@ -30,6 +31,15 @@ function buildTiers(c: GolfCourse): Tier[] {
       weekend: c.peakSeasonWeekendPrice ?? c.peakSeasonPrice,
       weekdayUsd: c.peakSeasonPriceUsd,
       weekendUsd: c.peakSeasonWeekendPriceUsd ?? c.peakSeasonPriceUsd,
+    });
+  }
+  for (const r of MONTH_RATES[c.slug] ?? []) {
+    tiers.push({
+      label: `${r.month}월`,
+      weekday: r.weekday,
+      weekend: r.weekend,
+      weekdayUsd: r.weekdayUsd,
+      weekendUsd: r.weekendUsd,
     });
   }
   return tiers;
@@ -113,6 +123,13 @@ export default function GolfPriceList({ courses }: { courses: GolfCourse[] }) {
                     </div>
                   ))}
                 </div>
+                {MONTH_RATES[course.slug]?.map((r) => (
+                  <p key={r.month} className="mt-2 text-[11.5px] text-text-soft">
+                    {LAST_MINUTE_DAYS}일 이내 예약 {r.month}월: 주중 ₩{r.lastMinuteWeekday.toLocaleString("ko-KR")}($
+                    {r.lastMinuteWeekdayUsd}) · 주말 ₩{r.lastMinuteWeekend.toLocaleString("ko-KR")}($
+                    {r.lastMinuteWeekendUsd})
+                  </p>
+                ))}
                 {LAST_MINUTE_RATES[course.slug]?.map((r) => (
                   <p key={r.season} className="mt-2 text-[11.5px] text-text-soft">
                     {LAST_MINUTE_DAYS}일 이내 예약 {r.season}: 주중 ₩{r.weekday.toLocaleString("ko-KR")}(${r.weekdayUsd}) ·

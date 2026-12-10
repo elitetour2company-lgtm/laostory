@@ -6,6 +6,7 @@ import Button from "@/components/ui/Button";
 import { formatPrice, formatPriceUsd } from "@/lib/format";
 import { currentMonthKst } from "@/lib/golf-season";
 import { LAST_MINUTE_DAYS, LAST_MINUTE_RATES } from "@/lib/golf-last-minute";
+import { monthRateFor } from "@/lib/golf-month-rates";
 import type { GolfSpecialRate } from "@/types";
 
 type Props = {
@@ -120,7 +121,12 @@ export default function GolfPriceCalculator({
       isMonthInSeason(seasonMonth, midMonths)
   );
 
-  const seasonRegularPrice = isPeakSeason
+  const monthRate = monthRateFor(slug, seasonMonth);
+  const seasonRegularPrice = monthRate
+    ? weekend
+      ? monthRate.weekend
+      : monthRate.weekday
+    : isPeakSeason
     ? weekend && peakSeasonWeekendPrice
       ? peakSeasonWeekendPrice
       : peakSeasonPrice!
@@ -131,7 +137,11 @@ export default function GolfPriceCalculator({
       : weekend && weekendPrice
         ? weekendPrice
         : price;
-  const seasonRegularPriceUsd = isPeakSeason
+  const seasonRegularPriceUsd = monthRate
+    ? weekend
+      ? monthRate.weekendUsd
+      : monthRate.weekdayUsd
+    : isPeakSeason
     ? weekend && peakSeasonWeekendPriceUsd
       ? peakSeasonWeekendPriceUsd
       : peakSeasonPriceUsd
@@ -146,7 +156,15 @@ export default function GolfPriceCalculator({
   const season = isPeakSeason ? peakSeasonLabel : isMidSeason ? midSeasonLabel : undefined;
   const lastMinute =
     date && daysUntil(date) <= LAST_MINUTE_DAYS
-      ? lastMinuteRates.find((r) => r.season === season)
+      ? monthRate
+        ? {
+            season: `${monthRate.month}월`,
+            weekday: monthRate.lastMinuteWeekday,
+            weekdayUsd: monthRate.lastMinuteWeekdayUsd,
+            weekend: monthRate.lastMinuteWeekend,
+            weekendUsd: monthRate.lastMinuteWeekendUsd,
+          }
+        : lastMinuteRates.find((r) => r.season === season)
       : undefined;
   const regularUnitPrice = lastMinute
     ? weekend

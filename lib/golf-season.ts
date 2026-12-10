@@ -1,4 +1,5 @@
 import type { GolfCourse } from "@/types";
+import { monthRateFor } from "@/lib/golf-month-rates";
 
 export type CurrentGolfPrice = {
   price: number;
@@ -31,6 +32,16 @@ export function currentMonthKst(now: Date = new Date()): number {
 /** Weekday green fee that applies today (peak first, then mid, then the base rate). */
 export function currentGolfPrice(course: GolfCourse, now: Date = new Date()): CurrentGolfPrice {
   const month = currentMonthKst(now);
+
+  const monthRate = monthRateFor(course.slug, month);
+  if (monthRate) {
+    return {
+      price: monthRate.weekday,
+      priceUsd: monthRate.weekdayUsd,
+      seasonal: true,
+      weekendDiffers: monthRate.weekend !== monthRate.weekday,
+    };
+  }
 
   const peak = parseSeasonMonths(course.peakSeasonLabel);
   if (course.peakSeasonPrice && peak && isMonthInSeason(month, peak)) {
