@@ -12,6 +12,8 @@ import { getAllVillas } from "@/lib/data/villas";
 import { getAllGolfCourses } from "@/lib/data/golf";
 import { Product } from "@/types";
 
+export const revalidate = 3600;
+
 export const STYLE_CONFIG = {
   couple: {
     label: "커플",

@@ -11,6 +11,8 @@ import { formatPrice } from "@/lib/format";
 import { TransportOption } from "@/types";
 import TrainBookingWidget from "@/components/transport/TrainBookingWidget";
 
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   title: "라오스 기차·차량·픽업 예약 | 비엔티안-루앙프라방 고속철도",
   description:
