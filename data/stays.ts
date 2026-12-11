@@ -39,6 +39,13 @@ function hotel(checkIn: string, mapQuery: string, rooms: StayDetail["rooms"]): S
 }
 
 export const STAY_DETAILS: Record<string, StayDetail> = {
+  "mangrove-hotel-vientiane": {
+    ...hotel("14:00", "Mangrove Hotel Vientiane", [
+      { name: "킹 침대 객실", guests: "1~2인", price: 81000 },
+      { name: "트윈 침대 객실", guests: "2인", price: 81000 },
+    ]),
+    refund: ["예약 확정 때 날짜별 취소·환불 규정을 안내해 드립니다."],
+  },
   "amari-vientiane": { ...hotel("15:00", "Amari Vientiane", [
     { name: "디럭스 킹", guests: "1인", price: 121500 },
     { name: "디럭스 킹", guests: "2인", price: 128500 },
@@ -58,7 +65,7 @@ export const STAY_DETAILS: Record<string, StayDetail> = {
     mapQuery: "Long Vien Golf Club Vientiane",
     checkIn: "14:00",
     checkOut: "12:00",
-    rooms: [{ name: "풀빌라 한 동 단독", guests: "최대 8명", price: 459000 }],
+    rooms: [{ name: "풀빌라 한 동 단독", guests: "최대 8명", price: 472500 }],
     included: ["세탁 서비스", "생수"],
     excluded: ["조식 (사전 신청)", "개인 팁", "미니바 (현장 정산)"],
     notes: [
@@ -95,6 +102,11 @@ function stay(photoKey: keyof typeof photos, input: StayInput): Villa {
 
 // Listings shipped with the code; published rows in the villas table are shown after these.
 export const STAYS: Villa[] = [
+  stay("mangrove", {
+    slug: "mangrove-hotel-vientiane", name: "맹그로브 호텔 비엔티안 (5성급)", maxGuests: 2, bedrooms: 1, bathrooms: 1, hasPrivatePool: false, price: 81000, priceUsd: 60,
+    description: "왓따이 공항에서 차로 약 18분 거리의 5성급 호텔입니다. 수영장과 헬스장, 레스토랑이 있고 양식·중식 조식이 포함됩니다.",
+    facilities: ["조식 포함", "수영장", "헬스장", "레스토랑", "무료 와이파이", "주차"], nearby: ["왓따이 공항 약 18분"],
+  }),
   stay("amari", {
     slug: "amari-vientiane", name: "아마리 비엔티안 (5성급)", maxGuests: 2, bedrooms: 1, bathrooms: 1, hasPrivatePool: false, price: 121500, priceUsd: 90,
     description: "메콩강 가까이에 있는 5성급 호텔입니다. 야외 수영장과 레스토랑이 있고 조식이 포함됩니다.",
@@ -111,7 +123,7 @@ export const STAYS: Villa[] = [
     facilities: ["조식 포함", "야외 수영장", "레스토랑", "편의점"], nearby: ["탓루앙 호수", "왓따이 공항 약 20분"],
   }),
   stay("villa4", {
-    slug: "vientiane-poolvilla-4room", name: "비엔티안 풀빌라 4룸 (2층 독채)", maxGuests: 8, bedrooms: 4, bathrooms: 4, hasPrivatePool: true, price: 459000, priceUsd: 340,
+    slug: "vientiane-poolvilla-4room", name: "비엔티안 풀빌라 4룸 (2층 독채)", maxGuests: 8, bedrooms: 4, bathrooms: 4, hasPrivatePool: true, price: 472500, priceUsd: 350,
     description: "2026년에 문을 연 2층 독채 풀빌라입니다. 객실 4개 모두 화장실이 딸려 있고 마당의 수영장까지 우리 일행만 씁니다. 롱비엔 골프장까지 차로 약 10분입니다.",
     facilities: ["프라이빗 수영장", "객실 4개·화장실 4개", "주방·식탁", "노래방 기계", "세탁 서비스", "생수 무료"], nearby: ["롱비엔 골프장 차로 약 10분"],
   }),
