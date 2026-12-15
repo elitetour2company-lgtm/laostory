@@ -37,7 +37,7 @@ export async function generateMetadata({
   if (!destination) return {};
   const image = getImage(destination.image);
   return {
-    title: destination.name,
+    title: `${destination.name} 여행·골프 | 가볼 만한 곳·호텔·투어`,
     description: metaDescription(`${destination.description} ${destination.name} 여행상품과 가볼 만한 곳, 여행 팁을 확인해 보세요.`),
     openGraph: {
       title: destination.name,

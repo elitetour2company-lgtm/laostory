@@ -35,8 +35,12 @@ export async function generateMetadata({
   const villa = await getVillaBySlug(slug);
   if (!villa) return {};
   const image = getImage(villa.image);
+  const city = villa.location.split(/\s/)[0] || "라오스";
+  const seoTitle = villa.hasPrivatePool
+    ? `${villa.name} | ${city} 골프 풀빌라 · 단독 수영장`
+    : `${villa.name} | ${city} 골프 호텔${villa.priceUsd ? ` 1박 ${villa.priceUsd}달러` : ""}`;
   return {
-    title: villa.name,
+    title: seoTitle,
     description: villa.description,
     openGraph: {
       title: villa.name,
