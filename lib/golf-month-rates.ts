@@ -25,6 +25,31 @@ export const MONTH_RATES: Record<string, MonthRate[]> = {
       lastMinuteWeekendUsd: 90,
     },
   ],
+  // Bluetour 10월~11월 rate; the course row has no free season slot (mid is 3월).
+  "mekong-cc": [
+    {
+      month: 10,
+      weekday: 84000,
+      weekdayUsd: 62,
+      weekend: 98000,
+      weekendUsd: 73,
+      lastMinuteWeekday: 84000,
+      lastMinuteWeekdayUsd: 62,
+      lastMinuteWeekend: 98000,
+      lastMinuteWeekendUsd: 73,
+    },
+    {
+      month: 11,
+      weekday: 84000,
+      weekdayUsd: 62,
+      weekend: 98000,
+      weekendUsd: 73,
+      lastMinuteWeekday: 84000,
+      lastMinuteWeekdayUsd: 62,
+      lastMinuteWeekend: 98000,
+      lastMinuteWeekendUsd: 73,
+    },
+  ],
 };
 
 export function monthRateFor(slug: string | undefined, month: number): MonthRate | undefined {
