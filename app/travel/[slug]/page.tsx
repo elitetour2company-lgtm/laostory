@@ -32,11 +32,12 @@ import ShareButton from "@/components/ui/ShareButton";
 import Badge from "@/components/ui/Badge";
 import GuestPriceCalculator from "@/components/ui/GuestPriceCalculator";
 import StatTiles from "@/components/ui/StatTiles";
+import GolfWorryQA, { golfWorryQAs } from "@/components/ui/GolfWorryQA";
 import { getProductBySlug, getProductSlugs } from "@/lib/data/products";
 import { getReviewsForProduct } from "@/lib/data/reviews";
 import { getImage } from "@/data/images";
 import JsonLd from "@/components/seo/JsonLd";
-import { breadcrumbSchema, productSchema } from "@/lib/seo/schema";
+import { breadcrumbSchema, faqSchema, productSchema } from "@/lib/seo/schema";
 import ReviewSection from "@/components/reviews/ReviewSection";
 import { Product } from "@/types";
 
@@ -111,8 +112,11 @@ export default async function TravelDetailPage({
     ...(product.minParticipants ? [{ value: `${product.minParticipants}명`, label: "최소 인원" }] : []),
   ];
 
+  const worryQAs = product.type === "골프" ? golfWorryQAs(product.slug.includes("vvip")) : [];
+
   return (
     <div className="pb-24 md:pb-16">
+      {worryQAs.length ? <JsonLd data={faqSchema(worryQAs.map(({ q, a }) => ({ q, a })))} /> : null}
       <JsonLd
         data={breadcrumbSchema([
           { name: "홈", path: "/" },
@@ -499,6 +503,8 @@ export default async function TravelDetailPage({
               </ul>
             </div>
           ) : null}
+
+          {worryQAs.length ? <GolfWorryQA items={worryQAs} /> : null}
 
           <TravelNotices type={product.type === "골프" ? "golf" : "travel"} />
 
