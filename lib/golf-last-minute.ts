@@ -13,7 +13,7 @@ export const LAST_MINUTE_DAYS = 3;
 // Shipped with code: the golf table has no column for this.
 export const LAST_MINUTE_RATES: Record<string, LastMinuteRate[]> = {
   "booyoung-cc": [
-    { season: "10월~11월", weekday: 81000, weekdayUsd: 60, weekend: 94500, weekendUsd: 70 },
-    { season: "12월~3월", weekday: 101300, weekdayUsd: 75, weekend: 118800, weekendUsd: 88 },
+    { season: "10월~11월", weekday: 82800, weekdayUsd: 60, weekend: 96600, weekendUsd: 70 },
+    { season: "12월~3월", weekday: 103500, weekdayUsd: 75, weekend: 121400, weekendUsd: 88 },
   ],
 };
