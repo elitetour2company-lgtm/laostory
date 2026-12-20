@@ -17,6 +17,22 @@ type InquiryRow = {
   created_at: string;
 };
 
+/** Laos time on top, Korea time below, so the owner sees when a lead arrived. */
+function formatInquiryTime(iso: string) {
+  const d = new Date(iso);
+  const time = (tz: string) =>
+    new Intl.DateTimeFormat("ko-KR", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false }).format(d);
+  const date = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Vientiane", month: "long", day: "numeric" }).format(d);
+  return (
+    <span className="inline-flex flex-col items-end leading-tight">
+      <span className="text-text">
+        {date} {time("Asia/Vientiane")}
+      </span>
+      <span className="text-[11px] text-text-soft">한국 {time("Asia/Seoul")}</span>
+    </span>
+  );
+}
+
 export default async function AdminInquiriesPage() {
   const data = await adminRpc<InquiryRow[]>("admin_get_inquiries");
   const inquiries = data ?? [];
@@ -43,7 +59,7 @@ export default async function AdminInquiriesPage() {
                 </a>
               </div>
               <p className="whitespace-nowrap text-[12px] text-text-soft">
-                {new Date(inquiry.created_at).toLocaleDateString("ko-KR")}
+                {formatInquiryTime(inquiry.created_at)}
               </p>
             </div>
             <dl className="mt-3 grid grid-cols-[64px_1fr] gap-x-3 gap-y-1.5 text-[13px]">
@@ -90,7 +106,7 @@ export default async function AdminInquiriesPage() {
             {inquiries.map((inquiry) => (
               <tr key={inquiry.id}>
                 <td className="whitespace-nowrap px-4 py-3.5 text-text-soft">
-                  {new Date(inquiry.created_at).toLocaleDateString("ko-KR")}
+                  {formatInquiryTime(inquiry.created_at)}
                 </td>
                 <td className="whitespace-nowrap px-4 py-3.5 font-medium text-text">
                   {inquiry.name}
