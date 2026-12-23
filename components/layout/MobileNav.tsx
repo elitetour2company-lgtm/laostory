@@ -14,7 +14,7 @@ export default function MobileNav() {
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 backdrop-blur-sm md:hidden">
-      <ul className="grid grid-cols-6">
+      <ul className="grid h-16 grid-cols-6 items-center">
         {MOBILE_NAV.map((item, i) => {
           const Icon = ICONS[i];
           const active =

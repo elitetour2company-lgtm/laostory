@@ -106,9 +106,7 @@ export default function GuestPriceCalculator({
               {formatPrice(price)}
             </p>
             {priceUsd ? (
-              <span className="ml-1 text-[10.5px] text-text-soft">
-                · {formatPriceUsd(priceUsd)}
-              </span>
+              <p className="text-[10.5px] text-text-soft">{formatPriceUsd(priceUsd)}</p>
             ) : null}
           </div>
           <Button href={bookingHref} variant="primary" className="flex-shrink-0">
@@ -226,9 +224,7 @@ export default function GuestPriceCalculator({
             </p>
           ) : null}
           {totalUsd !== undefined ? (
-            <span className="text-[10.5px] text-text-soft">
-              · <span className="tabular-nums">{formatPriceUsd(totalUsd)}</span>
-            </span>
+            <p className="text-[10.5px] tabular-nums text-text-soft">{formatPriceUsd(totalUsd)}</p>
           ) : null}
         </div>
         <Button href={bookingHref} variant="primary" className="flex-shrink-0">
