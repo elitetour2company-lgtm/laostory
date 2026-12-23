@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/make-image-sizes.mjs",
+    "prebuild": "node scripts/clear-fetch-cache.mjs && node scripts/make-image-sizes.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
