@@ -14,6 +14,6 @@ export const LAST_MINUTE_DAYS = 3;
 export const LAST_MINUTE_RATES: Record<string, LastMinuteRate[]> = {
   "booyoung-cc": [
     { season: "10월~11월", weekday: 82800, weekdayUsd: 60, weekend: 96600, weekendUsd: 70 },
-    { season: "12월~3월", weekday: 103500, weekdayUsd: 75, weekend: 121400, weekendUsd: 88 },
+    { season: "12월~3월", weekday: 103500, weekdayUsd: 75, weekend: 121500, weekendUsd: 88 },
   ],
 };

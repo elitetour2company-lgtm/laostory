@@ -6,12 +6,28 @@ export type StayDetail = {
   mapQuery: string;
   checkIn: string;
   checkOut: string;
-  rooms: { name: string; guests: string; price: number }[];
+  /** lowPrice applies during the stay's low season (see LOW_SEASONS). */
+  rooms: { name: string; guests: string; price: number; lowPrice?: number }[];
   included: string[];
   excluded: string[];
   notes: string[];
   refund: string[];
 };
+
+/** Low-season months (inclusive) and the headline price for them; other months use the normal price. */
+export const LOW_SEASONS: Record<string, { from: number; to: number; price: number; priceUsd: number }> = {
+  "vientiane-poolvilla-9room": { from: 3, to: 9, price: 96600, priceUsd: 70 },
+  "vientiane-poolvilla-4room": { from: 4, to: 9, price: 345000, priceUsd: 250 },
+  "muongthanh-luxury-vientiane": { from: 4, to: 9, price: 69000, priceUsd: 50 },
+  "yooeun-hotel-vientiane": { from: 4, to: 9, price: 69000, priceUsd: 50 },
+};
+
+/** The stay with the price that applies on the given date (Laos time, UTC+7). */
+export function withSeasonPrice(villa: Villa, now: number = Date.now()): Villa {
+  const low = LOW_SEASONS[villa.slug];
+  const month = new Date(now + 7 * 60 * 60 * 1000).getUTCMonth() + 1;
+  return low && month >= low.from && month <= low.to ? { ...villa, price: low.price, priceUsd: low.priceUsd } : villa;
+}
 
 const STANDARD_REFUND = [
   "이용일 42일 전까지 취소: 상품가의 80% 환불",
@@ -48,31 +64,30 @@ export const STAY_DETAILS: Record<string, StayDetail> = {
   },
   "amari-vientiane": { ...hotel("15:00", "Amari Vientiane", [
     { name: "디럭스 킹", guests: "1인", price: 124200 },
-    { name: "디럭스 킹", guests: "2인", price: 131400 },
-    { name: "디럭스 트윈", guests: "2인", price: 131200 },
+    { name: "디럭스 킹", guests: "2인", price: 131200 },
+    { name: "디럭스 트윈", guests: "2인", price: 131100 },
   ]), refund: AMARI_REFUND },
   "muongthanh-luxury-vientiane": hotel("14:00", "Muong Thanh Luxury Vientiane Hotel", [
-    { name: "스탠다드", guests: "2인", price: 85600 },
-    { name: "스탠다드 트윈", guests: "2인", price: 85600 },
+    { name: "스탠다드", guests: "2인", price: 85600, lowPrice: 69000 },
+    { name: "스탠다드 트윈", guests: "2인", price: 85600, lowPrice: 69000 },
   ]),
   "yooeun-hotel-vientiane": hotel("15:00", "Yooeun Hotel Vientiane", [
-    { name: "스탠다드", guests: "1인", price: 82800 },
-    { name: "스탠다드", guests: "2인", price: 90000 },
-    { name: "스탠다드 트윈", guests: "2인", price: 89800 },
+    { name: "스탠다드", guests: "1인", price: 82800, lowPrice: 69000 },
+    { name: "스탠다드", guests: "2인", price: 89800, lowPrice: 76000 },
+    { name: "스탠다드 트윈", guests: "2인", price: 89700, lowPrice: 75900 },
   ]),
   "vientiane-poolvilla-4room": {
     priceNote: "한 동 1박 · 최소 2박",
     mapQuery: "Long Vien Golf Club Vientiane",
     checkIn: "14:00",
     checkOut: "12:00",
-    rooms: [{ name: "풀빌라 한 동 단독", guests: "최대 8명", price: 483000 }],
+    rooms: [{ name: "풀빌라 한 동 단독", guests: "최대 8명", price: 483000, lowPrice: 345000 }],
     included: ["세탁 서비스", "생수"],
     excluded: ["조식 (사전 신청)", "개인 팁", "미니바 (현장 정산)"],
     notes: [
       "최소 2박부터 예약됩니다.",
       "3박 이상: 첫날 저녁 비행기로 도착하시면 할인, 그 외에는 레이트 체크아웃",
       "예약 인원 외 출입은 안 되며, 실내는 금연입니다.",
-      "4~8월 요금은 따로 문의해 주세요.",
     ],
     refund: ["이용일 8주 전까지: 전액 환불", "6주 전까지: 50% 환불", "5주 전까지: 40% 환불", "이용일 30일 이내: 환불 불가"],
   },
@@ -81,7 +96,7 @@ export const STAY_DETAILS: Record<string, StayDetail> = {
     mapQuery: "Long Vien Golf Club Vientiane",
     checkIn: "14:00",
     checkOut: "12:00",
-    rooms: [{ name: "객실 (더블 침대, 총 9실)", guests: "1~2인 · 2인 추가 요금 없음", price: 124200 }],
+    rooms: [{ name: "객실 (더블 침대, 총 9실)", guests: "1~2인 · 2인 추가 요금 없음", price: 124200, lowPrice: 96600 }],
     included: ["세탁 서비스", "생수", "매일 청소"],
     excluded: ["조식", "개인 팁", "미니바 (현장 정산)"],
     notes: [

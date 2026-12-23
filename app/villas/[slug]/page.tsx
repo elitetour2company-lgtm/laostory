@@ -12,7 +12,7 @@ import ShareButton from "@/components/ui/ShareButton";
 import { getVillaBySlug, getVillaSlugs } from "@/lib/data/villas";
 import { getReviewsForProduct } from "@/lib/data/reviews";
 import { getImage } from "@/data/images";
-import { STAY_DETAILS } from "@/data/stays";
+import { LOW_SEASONS, STAY_DETAILS } from "@/data/stays";
 import StayInfo from "@/components/villa/StayInfo";
 import { formatPrice, formatPriceUsd } from "@/lib/format";
 import JsonLd from "@/components/seo/JsonLd";
@@ -138,7 +138,7 @@ export default async function VillaDetailPage({
             {villa.description}
           </p>
 
-          {detail ? <StayInfo detail={detail} /> : null}
+          {detail ? <StayInfo detail={detail} lowSeason={LOW_SEASONS[villa.slug]} /> : null}
 
           <div className="mt-10">
             <h2 className="text-[18px] font-semibold text-forest md:text-[20px]">

@@ -8,7 +8,7 @@ import Container from "@/components/ui/Container";
 import CoverImage from "@/components/ui/CoverImage";
 import { formatPrice } from "@/lib/format";
 import { getImage } from "@/data/images";
-import { STAYS } from "@/data/stays";
+import { STAYS, withSeasonPrice } from "@/data/stays";
 import { getWishlist, toggleWishlist, WishlistItem, WishlistType } from "@/lib/wishlist";
 import { supabase } from "@/lib/supabase/client";
 
@@ -90,7 +90,7 @@ export default function WishlistView() {
           href: `/tours/${r.slug}`,
         })),
         ...[
-          ...STAYS.filter((v) => villaSlugs.includes(v.slug)),
+          ...STAYS.filter((v) => villaSlugs.includes(v.slug)).map((v) => withSeasonPrice(v)),
           ...((villaRes.data ?? []) as VillaRow[]).filter((r) => !STAYS.some((v) => v.slug === r.slug)),
         ].map((r) => ({
           type: "villa" as const,

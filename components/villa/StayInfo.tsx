@@ -1,13 +1,13 @@
 import type { StayDetail } from "@/data/stays";
 import { formatPrice, formatPriceUsd } from "@/lib/format";
 
-// Blue Tour prices stays at 1,350 won to the dollar (81,000원 = $60).
+// Same rate Blue Tour uses (82,800원 = $60).
 const KRW_PER_USD = 1380;
 
 const heading = "text-[18px] font-semibold text-forest md:text-[20px]";
 const list = "mt-4 space-y-2 text-[13.5px] leading-relaxed text-text";
 
-export default function StayInfo({ detail }: { detail: StayDetail }) {
+export default function StayInfo({ detail, lowSeason }: { detail: StayDetail; lowSeason?: { from: number; to: number } }) {
   const sections = [
     { title: "이용 안내", items: [`체크인 ${detail.checkIn} / 체크아웃 ${detail.checkOut}`, ...detail.notes] },
     { title: "취소·환불 규정", items: detail.refund },
@@ -26,6 +26,11 @@ export default function StayInfo({ detail }: { detail: StayDetail }) {
               <span className="flex flex-shrink-0 flex-col items-end">
                 <span className="text-[14.5px] font-semibold text-forest">{formatPrice(room.price)}</span>
                 <span className="text-[11.5px] text-text-soft">{formatPriceUsd(Math.round(room.price / KRW_PER_USD))}</span>
+                {lowSeason && room.lowPrice ? (
+                  <span className="mt-0.5 text-[12px] font-medium text-forest">
+                    {lowSeason.from}~{lowSeason.to}월 {formatPrice(room.lowPrice)} ({formatPriceUsd(Math.round(room.lowPrice / KRW_PER_USD))})
+                  </span>
+                ) : null}
               </span>
             </li>
           ))}

@@ -1,6 +1,6 @@
 import { supabaseServer } from "@/lib/supabase/server";
 import { Villa } from "@/types";
-import { STAYS } from "@/data/stays";
+import { STAYS, withSeasonPrice } from "@/data/stays";
 import { getRatingSummaries } from "@/lib/data/reviews";
 
 type VillaRow = {
@@ -50,7 +50,7 @@ export async function getAllVillas(): Promise<Villa[]> {
     getRatingSummaries("villa"),
   ]);
   const rows = (data ?? []).map(mapRow).filter((v) => !staySlugs.has(v.slug));
-  return [...STAYS, ...rows].map((villa) => {
+  return [...STAYS.map((v) => withSeasonPrice(v)), ...rows].map((villa) => {
     const summary = ratings[villa.slug];
     return { ...villa, rating: summary?.rating, reviewCount: summary?.count };
   });
@@ -58,7 +58,7 @@ export async function getAllVillas(): Promise<Villa[]> {
 
 export async function getVillaBySlug(slug: string): Promise<Villa | null> {
   const stay = STAYS.find((v) => v.slug === slug);
-  if (stay) return stay;
+  if (stay) return withSeasonPrice(stay);
   const { data, error } = await supabaseServer
     .from("villas")
     .select("*")
