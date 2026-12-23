@@ -18,7 +18,20 @@ export type GuideBlock =
 const PHOTO_RE = /^\[사진:([^|\]]+)(?:\|([^\]]*))?\]$/;
 const SAFE_SRC_RE = /^(\/api\/site-images\/[A-Za-z0-9-]+|\/images\/[A-Za-z0-9._\-/]+)$/;
 
-export function parseGuideBlocks(content: string[]): GuideBlock[] {
+// A stored paragraph may hold several lines (bullets, a photo then a heading); each line is its own
+// paragraph. An answer that follows a one-line question stays whole so the FAQ pairing holds.
+function splitLines(content: string[]): string[] {
+  const isQuestion = (s: string | undefined) => /^Q\.\s/.test((s ?? "").trim());
+  return content.flatMap((raw, i) => {
+    const text = raw ?? "";
+    const prev = content[i - 1];
+    const isAnswer = isQuestion(prev) && !(prev ?? "").trim().includes("\n") && !isQuestion(text);
+    return isAnswer ? [text.replace(/\s*\n\s*/g, " ")] : text.split("\n").filter((line) => line.trim());
+  });
+}
+
+export function parseGuideBlocks(paragraphs: string[]): GuideBlock[] {
+  const content = splitLines(paragraphs);
   const blocks: GuideBlock[] = [];
   let i = 0;
   while (i < content.length) {
