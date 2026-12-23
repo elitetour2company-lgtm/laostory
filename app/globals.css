@@ -85,3 +85,10 @@ img {
   -webkit-user-drag: none;
   -webkit-touch-callout: none;
 }
+
+/* Even out the lines of long titles so the last line is not a single word. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
