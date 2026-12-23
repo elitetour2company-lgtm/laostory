@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "pretendard/dist/web/static/pretendard.css";
+@import "./pretendard.css";
 
 :root {
   --color-forest: #123c32;

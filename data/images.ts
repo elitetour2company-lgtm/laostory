@@ -487,14 +487,16 @@ export const images: Record<ImageKey, string | undefined> = {
   "editorial-vangvieng": src.vangViengClouds,
   "product-muangphuang-vangvieng": src.muangphuangFloatingBungalows,
 
-  "category-package": src.luangPrabangTemple,
-  "category-freetravel": src.vangViengPaddy,
-  "category-villa": src.poolvillaNightTall,
+  // Card-sized (720px, 4:5) copies of luangPrabangTemple, vangViengPaddy, poolvillaNightTall, golfCourseSunriseGreens,
+  // hotairBalloonVangVieng and categoryTransportVan: the originals are far larger than the home category cards.
+  "category-package": img("category-package-card.webp"),
+  "category-freetravel": img("category-freetravel-card.webp"),
+  "category-villa": img("category-villa-card.webp"),
   // Owner-provided Lao CC drone shot (Vientiane) — fairway runs top-to-bottom, so it survives the tall 4:5 card crop; no signage text.
-  "category-golf": src.golfCourseSunriseGreens,
+  "category-golf": img("category-golf-card.webp"),
   // Real hot air balloon over Vang Vieng — replaces a Tad Lo elephant photo (wrong region; most of our tours are Vang Vieng activities, not the elephant sanctuary 500km south).
-  "category-tour": src.hotairBalloonVangVieng,
-  "category-transport": src.categoryTransportVan,
+  "category-tour": img("category-tour-card.webp"),
+  "category-transport": img("category-transport-card.webp"),
 
   "destination-vientiane": src.phaThatLuang,
   "destination-vangvieng": src.vangviengViewpointFlag,
