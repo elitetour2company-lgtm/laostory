@@ -20,7 +20,9 @@ export default function Hero() {
           LAOS
         </p>
         <h1 className="font-display mt-5 max-w-2xl break-keep text-[38px] font-semibold leading-[1.2] text-white md:text-[58px]">
-          당신의 다음 여행, 라오스
+          당신의 다음 여행{" "}
+          <br />
+          라오스
         </h1>
         <p className="mt-5 max-w-md text-[15px] leading-relaxed text-white/80 md:text-base">
           라오스에 상주하는 현지 전문가가 처음부터 끝까지 함께 준비하는 여행
