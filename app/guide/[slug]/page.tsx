@@ -127,7 +127,7 @@ export default async function GuideDetailPage({
             </div>
           ) : null}
 
-          <GuideBody blocks={blocks} />
+          <GuideBody blocks={blocks} title={article.title} />
 
           {article.images && article.images.length > 0 ? (
             <div className="mt-8 space-y-4">

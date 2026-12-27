@@ -1,4 +1,6 @@
+import { Fragment } from "react";
 import Link from "next/link";
+import GuideQuoteBox from "@/components/guide/GuideQuoteBox";
 import {
   GuideBlock,
   parseInline,
@@ -39,10 +41,12 @@ function isBullet(block?: GuideBlock): boolean {
   return block?.type === "p" && block.text.startsWith("· ");
 }
 
-export default function GuideBody({ blocks }: { blocks: GuideBlock[] }) {
+export default function GuideBody({ blocks, title }: { blocks: GuideBlock[]; title: string }) {
   const headings = blocks
     .map((b, i) => ({ b, i }))
     .filter(({ b }) => b.type === "h2") as { b: Extract<GuideBlock, { type: "h2" }>; i: number }[];
+  // Shown once, after the reader has had the first two sections. Not on the emergency-contacts guide.
+  const quoteBoxAt = headings.length >= 4 && !title.includes("응급") ? headings[2].i : -1;
   const idOf = (blockIndex: number) => {
     const n = headings.findIndex((h) => h.i === blockIndex);
     return n >= 0 ? slugifyHeading(headings[n].b.text, n) : undefined;
@@ -69,13 +73,15 @@ export default function GuideBody({ blocks }: { blocks: GuideBlock[] }) {
         switch (block.type) {
           case "h2":
             return (
-              <h2
-                key={i}
-                id={idOf(i)}
-                className="scroll-mt-24 border-t border-border pt-8 text-[20px] font-semibold leading-snug text-forest md:text-[22px]"
-              >
-                {block.text}
-              </h2>
+              <Fragment key={i}>
+                {i === quoteBoxAt ? <GuideQuoteBox title={title} /> : null}
+                <h2
+                  id={idOf(i)}
+                  className="scroll-mt-24 border-t border-border pt-8 text-[20px] font-semibold leading-snug text-forest md:text-[22px]"
+                >
+                  {block.text}
+                </h2>
+              </Fragment>
             );
           case "h3":
             return (

@@ -16,10 +16,22 @@ const fieldClass =
   "w-full border-b border-border bg-transparent py-2.5 text-[15px] text-text outline-none placeholder:text-text-soft/70 focus:border-forest transition-colors";
 const labelClass = "mb-1.5 block text-[13px] font-medium text-text-soft";
 
+// Blank lines the visitor fills in when they arrive from a guide's quote box.
+const QUOTE_TEMPLATES: Record<string, string> = {
+  golf: "출발 날짜: \n인원: \n골프 횟수: \n숙소 (호텔/풀빌라): \n궁금한 점: ",
+  travel: "출발 날짜: \n인원: \n가고 싶은 곳: \n궁금한 점: ",
+};
+
 export default function ConsultationForm() {
   const searchParams = useSearchParams();
   const itemsParam = searchParams.get("items");
-  const initialMessage = itemsParam ? `[문의 상품] ${itemsParam}\n\n` : "";
+  const quoteTemplate = QUOTE_TEMPLATES[searchParams.get("quote") ?? ""];
+  const fromGuide = searchParams.get("from")?.slice(0, 60);
+  const initialMessage = itemsParam
+    ? `[문의 상품] ${itemsParam}\n\n`
+    : quoteTemplate
+      ? `${fromGuide ? `[보신 글] ${fromGuide}\n\n` : ""}${quoteTemplate}`
+      : "";
   const initialTravelDate = searchParams.get("travelDate") ?? "";
   const initialStyle = searchParams.get("style");
   const defaultStyle =
@@ -119,7 +131,7 @@ export default function ConsultationForm() {
           <span className={labelClass}>문의 내용 *</span>
           <textarea
             name="message"
-            rows={5}
+            rows={quoteTemplate ? 8 : 5}
             defaultValue={initialMessage}
             placeholder="희망하시는 여행 일정, 궁금하신 점을 자유롭게 남겨주세요."
             className={`${fieldClass} resize-none`}
