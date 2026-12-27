@@ -20,5 +20,6 @@
   ],
   "images": {
     "binding": "IMAGES"
-  }
+  },
+  "send_email": [{ "name": "EMAIL" }]
 }

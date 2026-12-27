@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { supabase } from "@/lib/supabase/client";
+import { notifyInquiry } from "@/lib/inquiry-notify";
 
 const REGIONS = ["전체", "비엔티안", "방비엥", "루앙프라방", "팍세"];
 const STYLES = ["자유여행", "커플", "가족", "골프", "휴양", "친구"];
@@ -76,6 +77,8 @@ export default function ConsultationForm() {
       return;
     }
 
+    // The inquiry is already saved, so the visitor doesn't wait for the email.
+    notifyInquiry({ name, phone, message, travelDate, guests, region, style, budget }).catch(() => {});
     setSubmitted(true);
   }
 
