@@ -35,6 +35,10 @@ function Inline({ text }: { text: string }) {
   );
 }
 
+function isBullet(block?: GuideBlock): boolean {
+  return block?.type === "p" && block.text.startsWith("· ");
+}
+
 export default function GuideBody({ blocks }: { blocks: GuideBlock[] }) {
   const headings = blocks
     .map((b, i) => ({ b, i }))
@@ -115,12 +119,22 @@ export default function GuideBody({ blocks }: { blocks: GuideBlock[] }) {
                 ))}
               </div>
             );
-          default:
+          default: {
+            const next = blocks[i + 1];
+            const bullet = isBullet(block);
+            // Pull list items together so a list reads as one group.
+            const tight = isBullet(next) && (bullet || /^\[[^\]]+\]$/.test(block.text));
             return (
-              <p key={i} className="text-[15px] leading-relaxed text-text">
+              <p
+                key={i}
+                className={`text-[15px] leading-relaxed text-text ${bullet ? "pl-[0.6em] -indent-[0.6em]" : ""} ${
+                  tight ? "mb-2" : ""
+                }`}
+              >
                 <Inline text={block.text} />
               </p>
             );
+          }
         }
       })}
     </div>

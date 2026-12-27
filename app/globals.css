@@ -92,3 +92,12 @@ h2,
 h3 {
   text-wrap: balance;
 }
+
+/* Keep a lone word from dropping onto the last line of body text. */
+p,
+li,
+dd,
+summary,
+figcaption {
+  text-wrap: pretty;
+}

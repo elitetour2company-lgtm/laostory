@@ -6,7 +6,8 @@ import Button from "@/components/ui/Button";
 import { formatPrice, formatPriceUsd } from "@/lib/format";
 import { currentMonthKst } from "@/lib/golf-season";
 import { LAST_MINUTE_DAYS, LAST_MINUTE_RATES } from "@/lib/golf-last-minute";
-import { monthRateFor } from "@/lib/golf-month-rates";
+import { MONTH_RATES, monthRateFor } from "@/lib/golf-month-rates";
+import { offSeasonLabel } from "@/lib/golf-faq";
 import type { GolfSpecialRate } from "@/types";
 
 type Props = {
@@ -72,8 +73,47 @@ function formatDateKorean(iso: string): string {
   return `${y}년 ${m}월 ${d}일 (${weekday})`;
 }
 
-function both(krw: number, usd?: number) {
-  return `${formatPrice(krw)}${usd ? ` (${formatPriceUsd(usd)})` : ""}`;
+type RateRow = {
+  label: string;
+  weekday: number;
+  weekdayUsd?: number;
+  weekend: number;
+  weekendUsd?: number;
+};
+
+function RateCell({ krw, usd }: { krw: number; usd?: number }) {
+  return (
+    <td className="py-1.5 pl-2 text-right align-top tabular-nums">
+      <span className="block text-[12.5px] font-medium text-text">₩{krw.toLocaleString("ko-KR")}</span>
+      {usd ? <span className="block text-[11px] text-text-soft">${usd}</span> : null}
+    </td>
+  );
+}
+
+function RateTable({ title = "시즌별 요금", rows }: { title?: string; rows: RateRow[] }) {
+  if (rows.length === 0) return null;
+  return (
+    <table className="mt-3 w-full border-t border-border text-[12px] text-text-soft">
+      <thead>
+        <tr>
+          <th className="py-1.5 text-left font-medium">{title}</th>
+          <th className="py-1.5 pl-2 text-right font-normal">평일</th>
+          <th className="py-1.5 pl-2 text-right font-normal">주말</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.label} className="border-t border-border/60">
+            <th scope="row" className="py-1.5 text-left align-top text-[12.5px] font-normal text-text">
+              {r.label}
+            </th>
+            <RateCell krw={r.weekday} usd={r.weekdayUsd} />
+            <RateCell krw={r.weekend} usd={r.weekendUsd} />
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
 }
 
 export default function GolfPriceCalculator({
@@ -209,6 +249,57 @@ export default function GolfPriceCalculator({
   );
   const hasPeakSeason = Boolean(seasonMonths && peakSeasonPrice);
   const hasMidSeason = Boolean(midMonths && midSeasonPrice);
+  const monthRates = (slug && MONTH_RATES[slug]) || [];
+  const seasonal = hasPeakSeason || hasMidSeason || monthRates.length > 0;
+  const baseLabel = seasonal
+    ? (slug && offSeasonLabel({ slug, peakSeasonLabel, midSeasonLabel })) || "그 외 기간"
+    : "연중";
+  const rateRows: RateRow[] =
+    seasonal || (weekendPrice && weekendPrice !== price)
+      ? [
+          {
+            label: baseLabel,
+            weekday: price,
+            weekdayUsd: priceUsd,
+            weekend: weekendPrice ?? price,
+            weekendUsd: weekendPriceUsd ?? priceUsd,
+          },
+        ]
+      : [];
+  if (hasMidSeason) {
+    rateRows.push({
+      label: midSeasonLabel!,
+      weekday: midSeasonPrice!,
+      weekdayUsd: midSeasonPriceUsd,
+      weekend: midSeasonWeekendPrice ?? midSeasonPrice!,
+      weekendUsd: midSeasonWeekendPriceUsd ?? midSeasonPriceUsd,
+    });
+  }
+  if (hasPeakSeason) {
+    rateRows.push({
+      label: peakSeasonLabel!,
+      weekday: peakSeasonPrice!,
+      weekdayUsd: peakSeasonPriceUsd,
+      weekend: peakSeasonWeekendPrice ?? peakSeasonPrice!,
+      weekendUsd: peakSeasonWeekendPriceUsd ?? peakSeasonPriceUsd,
+    });
+  }
+  for (const r of monthRates) rateRows.push({ ...r, label: `${r.month}월` });
+  // List from October, when the golf season starts.
+  const seasonOrder = (label: string) => ((parseSeasonMonths(label)?.[0] ?? 9) + 2) % 12;
+  rateRows.sort((a, b) => seasonOrder(a.label) - seasonOrder(b.label));
+  const lastMinuteRows: RateRow[] = [
+    ...lastMinuteRates.map((r) => ({ ...r, label: r.season })),
+    ...monthRates
+      .filter((r) => r.lastMinuteWeekday !== r.weekday || r.lastMinuteWeekend !== r.weekend)
+      .map((r) => ({
+        label: `${r.month}월`,
+        weekday: r.lastMinuteWeekday,
+        weekdayUsd: r.lastMinuteWeekdayUsd,
+        weekend: r.lastMinuteWeekend,
+        weekendUsd: r.lastMinuteWeekendUsd,
+      })),
+  ];
   const otherSeasonLabels = [
     hasMidSeason ? midSeasonLabel : null,
     hasPeakSeason ? peakSeasonLabel : null,
@@ -384,40 +475,6 @@ export default function GolfPriceCalculator({
             <span className="tabular-nums">{formatPriceUsd(totalUsd)}</span>
           </p>
         ) : null}
-        {weekendPrice && weekendPrice !== price ? (
-          <p className="mt-2 text-[11.5px] text-text-soft">
-            평일 {both(price, priceUsd)} · 주말 {both(weekendPrice, weekendPriceUsd)}
-          </p>
-        ) : null}
-        {(specialRates ?? []).map((r) => (
-          <p key={r.label + (r.months ?? "")} className="mt-0.5 text-[11.5px] text-text-soft">
-            {r.label}
-            {r.months ? ` ${r.months}` : ""} {formatPrice(r.price)}
-            {r.priceUsd ? ` (${formatPriceUsd(r.priceUsd)})` : ""}
-          </p>
-        ))}
-        {hasMidSeason ? (
-          <p className="mt-0.5 text-[11.5px] text-text-soft">
-            {midSeasonLabel}{" "}
-            {midSeasonWeekendPrice && midSeasonWeekendPrice !== midSeasonPrice
-              ? `평일 ${both(midSeasonPrice!, midSeasonPriceUsd)} · 주말 ${both(midSeasonWeekendPrice, midSeasonWeekendPriceUsd)}`
-              : both(midSeasonPrice!, midSeasonPriceUsd)}
-          </p>
-        ) : null}
-        {hasPeakSeason ? (
-          <p className="mt-0.5 text-[11.5px] text-text-soft">
-            {peakSeasonLabel} 성수기{" "}
-            {peakSeasonWeekendPrice && peakSeasonWeekendPrice !== peakSeasonPrice
-              ? `평일 ${both(peakSeasonPrice!, peakSeasonPriceUsd)} · 주말 ${both(peakSeasonWeekendPrice, peakSeasonWeekendPriceUsd)}`
-              : both(peakSeasonPrice!, peakSeasonPriceUsd)}
-          </p>
-        ) : null}
-        {lastMinuteRates.map((r) => (
-          <p key={r.season} className="mt-0.5 text-[11.5px] text-text-soft">
-            {LAST_MINUTE_DAYS}일 이내 예약 {r.season} 평일 {both(r.weekday, r.weekdayUsd)} · 주말{" "}
-            {both(r.weekend, r.weekendUsd)}
-          </p>
-        ))}
       </div>
       <Button href={bookingHref} variant="primary" className="mt-5 w-full">
         예약하기
@@ -425,6 +482,19 @@ export default function GolfPriceCalculator({
       <Button href={bookingHref} variant="ghost" className="mt-2.5 w-full">
         1:1 여행상담
       </Button>
+      <div className="mt-5">
+        <RateTable rows={rateRows} />
+        {(specialRates ?? []).map((r) => (
+          <p key={r.label + (r.months ?? "")} className="mt-0.5 text-[11.5px] text-text-soft">
+            {r.label}
+            {r.months ? ` ${r.months}` : ""} {formatPrice(r.price)}
+            {r.priceUsd ? ` (${formatPriceUsd(r.priceUsd)})` : ""}
+          </p>
+        ))}
+        {lastMinuteRows.length > 0 ? (
+          <RateTable title={`${LAST_MINUTE_DAYS}일 이내 예약`} rows={lastMinuteRows} />
+        ) : null}
+      </div>
     </>
   );
 }

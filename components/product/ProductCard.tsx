@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Star } from "lucide-react";
 import { Product } from "@/types";
-import { formatPrice, formatPriceUsd } from "@/lib/format";
+import { formatPrice, formatPriceUsd, keepNights } from "@/lib/format";
 import CoverImage from "@/components/ui/CoverImage";
 import Badge from "@/components/ui/Badge";
 import WishlistButton from "@/components/ui/WishlistButton";
@@ -43,7 +43,7 @@ export default function ProductCard({
           {product.category} · {product.destination}
         </p>
         <div className="mt-1.5 flex items-center gap-1.5">
-          <h3 className="text-[16px] font-semibold text-text">{product.title}</h3>
+          <h3 className="text-[16px] font-semibold text-text">{keepNights(product.title)}</h3>
           {product.rating ? (
             <span className="flex items-center gap-0.5 text-[12.5px] text-text-soft">
               <Star size={12} strokeWidth={0} fill="currentColor" className="text-gold" />
@@ -60,7 +60,7 @@ export default function ProductCard({
           </div>
         ) : null}
         <p className="mt-1.5 line-clamp-2 text-[13.5px] leading-relaxed text-text-soft">
-          {product.description}
+          {keepNights(product.description)}
         </p>
         <div className="mt-auto pt-4">
         <div className="flex items-center justify-between border-t border-border pt-3.5">

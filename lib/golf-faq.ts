@@ -22,7 +22,9 @@ function seasonMonths(label?: string): number[] {
 }
 
 /** "4월~9월" for the months outside the peak and mid seasons, when they form one run. */
-function offSeasonLabel(c: GolfCourse): string | null {
+export function offSeasonLabel(
+  c: Pick<GolfCourse, "slug" | "peakSeasonLabel" | "midSeasonLabel">
+): string | null {
   const busy = new Set([
     ...seasonMonths(c.peakSeasonLabel),
     ...seasonMonths(c.midSeasonLabel),
@@ -45,9 +47,15 @@ export function golfCourseFaq(c: GolfCourse): { q: string; a: string }[] {
     const weekend = c.peakSeasonWeekendPriceUsd
       ? `, 주말 ${c.peakSeasonWeekendPriceUsd}달러`
       : "";
+    // Months inside the peak season that have their own rate (e.g. 부영CC in January).
+    const peakMonths = seasonMonths(c.peakSeasonLabel);
+    const exceptions = (MONTH_RATES[c.slug] ?? [])
+      .filter((r) => peakMonths.includes(r.month))
+      .map((r) => ` ${r.month}월은 평일 ${r.weekdayUsd}달러, 주말 ${r.weekendUsd}달러입니다.`)
+      .join("");
     items.push({
       q: `${c.name} 성수기 그린피는 얼마인가요?`,
-      a: `${c.peakSeasonLabel} 성수기 18홀 1인 기준으로 평일 ${c.peakSeasonPriceUsd}달러${weekend}입니다. 시즌과 요일에 따라 달라질 수 있어서 날짜가 정해지면 확인해 드립니다.`,
+      a: `${c.peakSeasonLabel} 성수기 18홀 1인 기준으로 평일 ${c.peakSeasonPriceUsd}달러${weekend}입니다.${exceptions} 시즌과 요일에 따라 달라질 수 있어서 날짜가 정해지면 확인해 드립니다.`,
     });
   } else if (c.priceUsd) {
     const weekend =

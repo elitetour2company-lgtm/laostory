@@ -20,6 +20,7 @@ import {
   getStopPhoto,
   getMovePhoto,
 } from "@/lib/itinerary-details";
+import { keepNights } from "@/lib/format";
 import Container from "@/components/ui/Container";
 import CoverImage from "@/components/ui/CoverImage";
 import DetailHeading from "@/components/ui/DetailHeading";
@@ -142,7 +143,7 @@ export default async function TravelDetailPage({
           <DetailHeading
             className="md:hidden"
             eyebrow={`${product.category} · ${product.destination}`}
-            title={product.title}
+            title={keepNights(product.title)}
             actions={
               <>
                 <ShareButton title={product.title} />
@@ -165,7 +166,7 @@ export default async function TravelDetailPage({
           </div>
 
           <p className="mt-5 text-[15px] leading-relaxed text-text md:text-base">
-            {product.description}
+            {keepNights(product.description)}
           </p>
 
           {product.overviewPoints?.length ? (
@@ -566,7 +567,7 @@ export default async function TravelDetailPage({
           <DetailHeading
             compact
             eyebrow={`${product.category} · ${product.destination}`}
-            title={product.title}
+            title={keepNights(product.title)}
             chips={[product.duration, ...(product.included ?? []).slice(0, 3)]}
             actions={
               <>

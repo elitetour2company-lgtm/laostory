@@ -11,6 +11,11 @@ export function formatPriceUsd(price: number): string {
   return `$${price.toLocaleString("en-US")}~`;
 }
 
+/** Keep "3박 5일" on one line. */
+export function keepNights(text: string): string {
+  return text.replace(/(\d+박) (?=\d+일)/g, "$1\u00a0");
+}
+
 export function formatDate(value: string): string {
   const date = new Date(value);
   const y = date.getFullYear();
