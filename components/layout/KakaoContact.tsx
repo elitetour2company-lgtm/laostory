@@ -3,11 +3,13 @@
 import { useEffect, useState } from "react";
 import { Check, Copy, X } from "lucide-react";
 import { CONTACT } from "@/lib/config";
+import { trackConversion } from "@/lib/track";
 
 const OPEN_EVENT = "open-kakao-contact";
 
 export function openKakaoContact() {
   window.dispatchEvent(new Event(OPEN_EVENT));
+  trackConversion("kakaoOpen");
 }
 
 export default function KakaoContactModal() {
@@ -28,6 +30,7 @@ export default function KakaoContactModal() {
   }, []);
 
   async function copyId() {
+    trackConversion("kakaoAdd");
     try {
       await navigator.clipboard.writeText(CONTACT.kakaoId);
       setCopied(true);
@@ -87,6 +90,7 @@ export default function KakaoContactModal() {
             href={CONTACT.kakaoQrLink}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackConversion("kakaoAdd")}
             className="mt-3 flex items-center justify-center rounded-xl bg-forest px-4 py-3 text-[14px] font-semibold text-white md:hidden"
           >
             카카오톡에서 바로 친구 추가

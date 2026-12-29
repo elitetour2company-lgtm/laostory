@@ -7,6 +7,7 @@ import MobileNav from "@/components/layout/MobileNav";
 import ImageGuard from "@/components/layout/ImageGuard";
 import KakaoWidget from "@/components/layout/KakaoWidget";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
+import NaverAnalytics from "@/components/analytics/NaverAnalytics";
 import JsonLd from "@/components/seo/JsonLd";
 import { organizationSchema, websiteSchema } from "@/lib/seo/schema";
 
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <MobileNav />
         <KakaoWidget />
         <GoogleAnalytics />
+        <NaverAnalytics />
         <ImageGuard />
       </body>
     </html>
