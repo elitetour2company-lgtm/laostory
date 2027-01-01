@@ -1,5 +1,7 @@
 import { adminRpc } from "@/lib/supabase/admin-rpc";
+import DeleteButton from "@/components/admin/DeleteButton";
 import InquiryStatusSelect from "@/components/admin/InquiryStatusSelect";
+import { deleteInquiryAction } from "@/lib/admin/inquiry-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -77,8 +79,16 @@ export default async function AdminInquiriesPage() {
             <p className="mt-3 whitespace-pre-line break-words rounded-sm bg-ivory p-3 text-[13px] leading-relaxed text-text">
               {inquiry.message}
             </p>
-            <div className="mt-3">
-              <InquiryStatusSelect id={inquiry.id} status={inquiry.status} />
+            <div className="mt-3 flex items-center gap-2">
+              <div className="flex-1">
+                <InquiryStatusSelect id={inquiry.id} status={inquiry.status} />
+              </div>
+              <DeleteButton
+                id={inquiry.id}
+                action={deleteInquiryAction}
+                confirmMessage={`${inquiry.name} 님 문의를 삭제할까요? 지우면 되돌릴 수 없습니다.`}
+                variant="button"
+              />
             </div>
           </div>
         ))}
@@ -120,8 +130,15 @@ export default async function AdminInquiriesPage() {
                 <td className="max-w-xs px-4 py-3.5 text-text">
                   <p className="line-clamp-2">{inquiry.message}</p>
                 </td>
-                <td className="px-4 py-3.5">
-                  <InquiryStatusSelect id={inquiry.id} status={inquiry.status} />
+                <td className="whitespace-nowrap px-4 py-3.5">
+                  <div className="flex items-center gap-3">
+                    <InquiryStatusSelect id={inquiry.id} status={inquiry.status} />
+                    <DeleteButton
+                      id={inquiry.id}
+                      action={deleteInquiryAction}
+                      confirmMessage={`${inquiry.name} 님 문의를 삭제할까요? 지우면 되돌릴 수 없습니다.`}
+                    />
+                  </div>
                 </td>
               </tr>
             ))}
